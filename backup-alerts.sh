@@ -11,13 +11,6 @@ set -u
 
 BACKUP_SERVER=$(hostname)
 case $BACKUP_SERVER in
-    "stratford")
-        musicstore="musicstore"
-        filestore="filestore"
-        database="backup/db"
-        server_backup="backup/servers"
-        ;;
-
     "moyles")
         musicstore="pool0/music"
         filestore="pool0/pool1"
@@ -26,7 +19,7 @@ case $BACKUP_SERVER in
         ;;
 
     *)
-        echo >&2 "this isn't running on stratford or moyles"
+        echo >&2 "this isn't running on moyles"
         exit 1
         ;;
 esac
@@ -53,11 +46,11 @@ weekly_running_check () {
     if [[ $(date +'%w') != 3 ]]; then
         return 0;
     fi
-    
+
     if [[ alerts_started -eq 1 ]]; then
         return 0;
     fi
-    
+
     alert "All good, just to say, I'm still checking for you :)"
 }
 
@@ -75,11 +68,11 @@ while read line; do
     [[ $percent -ge 90 ]] && alert "$mnt at $percent%"
 done < <(df | tail +2 | tr -s ' ' | cut -d ' ' -f 5,6 | grep -v '/dev')
 
-check_server="urysteve/root"
+check_server="stratford/root"
 [[ $(find "/$server_backup/$check_server" -mtime -1 | head -1) == "" ]] && alert "No backup data on $server_backup (checked $check_server)"
 [[ $(find "/$database" -mtime -1 | head -1) == "" ]] && alert "No new database files"
 
 weekly_running_check
 [[ -f $tmp_file ]] && curl -X POST --data-urlencode "payload={\"text\": \"$(cat $tmp_file)\"}" $BACKUP_ALERT_SLACK_HOOK
 
-rm $tmp_file 2>/dev/null    
+rm $tmp_file 2>/dev/null

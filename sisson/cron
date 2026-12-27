@@ -1,0 +1,2 @@
+# /etc/crontab
+0 23 * * * root /usr/local/bin/backup_dbs.sh

@@ -16,16 +16,12 @@ log () {
 }
 
 case $(hostname) in
-        "stratford")
-                BACKUP_ROOT="/backup/servers"
-                ;;
-
         "moyles")
                 BACKUP_ROOT="/pool0/backup"
                 ;;
 
         *)
-                echo >&2 "this isn't running on stratford or moyles"
+                echo >&2 "this isn't running on moyles"
                 exit 1
                 ;;
 esac
